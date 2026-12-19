@@ -31,6 +31,9 @@ intervention and recovery data.
 2. **PostgreSQL.** Joined identity records onto transactions and validated
    that the join preserved one row per payment, the transaction count,
    and the payment total. Summarized fraud by week and product group.
+
+   **PostgreSQL validation:** The `LEFT JOIN` preserved all **590,540 payments**, with one row per `TransactionID` and the same total payment amount as the source. **144,233 payments (24.42%)** had a matching identity record.
+
 3. **Python.** Used weeks 1–18 to establish reference payment amounts and
    backtested both rules on the same payments in weeks 19–26.
 4. **Power BI.** Built two report pages covering fraud patterns and
@@ -65,7 +68,7 @@ intervention and recovery data.
    full result set as a comma-delimited CSV with column headers. Save it
    locally as `fraud_reference_summary.csv`. This is the **Reference Summary**
    source used by **Fraud by Product** and **Fraud by Week**.
-   [Phase 4 SQL query](sql/sql/05_explore_fraud_patterns.sql)
+   [Phase 4 SQL query](sql/05_explore_fraud_patterns.sql)
 5. **Phase 5 export.** Run the remaining notebook cells in order, including
    the final export cell. Use the printed path to locate
    `fraud_rule_backtest_weekly.csv`. The **Rule Backtest** source should have

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Fraud Overview"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "135efa6a-f570-4768-8497-00e959d89d4d"
+  }
+}

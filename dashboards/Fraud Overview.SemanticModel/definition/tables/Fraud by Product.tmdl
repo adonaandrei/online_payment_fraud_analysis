@@ -1,0 +1,45 @@
+table 'Fraud by Product'
+	lineageTag: 3c9bb4b7-d4a2-4b97-9590-f85b1e1ec6fc
+
+	measure 'Product Fraud Rate' = DIVIDE(SUM('Fraud by Product'[fraud_payments]), SUM('Fraud by Product'[payments]))
+		formatString: 0.00%
+		lineageTag: b26d01cb-72ba-42de-9ad8-d42d166d8d8a
+
+	measure 'Product Fraud Value' = SUM('Fraud by Product'[fraud_value])
+		formatString: #,0.00
+		lineageTag: 7cd7745c-5d7f-4ed0-aec6-df9371afdc2a
+
+	column product_code
+		dataType: string
+		lineageTag: 74817b8b-77aa-4093-8163-429b9a7a0b25
+		summarizeBy: none
+		sourceColumn: product_code
+
+	column payments
+		dataType: int64
+		lineageTag: 571811c7-7b42-41e5-89ee-d240b33ae62e
+		summarizeBy: sum
+		sourceColumn: payments
+
+	column fraud_payments
+		dataType: int64
+		lineageTag: de284d91-7b0d-4254-8a85-fe0c84958018
+		summarizeBy: sum
+		sourceColumn: fraud_payments
+
+	column fraud_value
+		dataType: decimal
+		lineageTag: 32937f77-3539-4b72-ba89-8c0146fd2ead
+		summarizeBy: sum
+		sourceColumn: fraud_value
+
+	partition 'Fraud by Product' = m
+		mode: import
+		source =
+				let
+					Filtered = Table.SelectRows(#"Reference Summary", each [summary_level] = "Product group"),
+					Selected = Table.SelectColumns(Filtered, {"product_code", "payments", "fraud_payments", "fraud_value"}),
+					Typed = Table.TransformColumnTypes(Selected, {{"product_code", type text}, {"payments", Int64.Type}, {"fraud_payments", Int64.Type}, {"fraud_value", Currency.Type}}, "en-US")
+				in
+					Typed
+

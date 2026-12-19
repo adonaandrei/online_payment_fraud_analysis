@@ -1,0 +1,53 @@
+table 'Fraud by Week'
+	lineageTag: 83afc841-18f7-4d91-8d71-92fa2751d9ba
+
+	measure 'Reference Payments' = SUM('Fraud by Week'[payments])
+		formatString: #,0
+		lineageTag: 01cda8fb-0109-47b8-8252-c6bce2a588bd
+
+	measure 'Reference Fraud Cases' = SUM('Fraud by Week'[fraud_payments])
+		formatString: #,0
+		lineageTag: 51a04f37-08de-4d05-9c2c-a63ce894ed20
+
+	measure 'Reference Fraud Rate' = DIVIDE([Reference Fraud Cases], [Reference Payments])
+		formatString: 0.00%
+		lineageTag: ded592e5-a39f-4113-8d8f-8c9c05d80f54
+
+	measure 'Reference Fraud Value' = SUM('Fraud by Week'[fraud_value])
+		formatString: #,0.00
+		lineageTag: 57bbafd3-00d8-4023-883b-08c4b6cd0d93
+
+	column elapsed_week
+		dataType: int64
+		lineageTag: 5f6bb208-95b3-479f-a4db-e1358f4dbc67
+		summarizeBy: none
+		sourceColumn: elapsed_week
+
+	column payments
+		dataType: int64
+		lineageTag: 596436b1-cad7-4159-b2c7-2f7df0f58cea
+		summarizeBy: sum
+		sourceColumn: payments
+
+	column fraud_payments
+		dataType: int64
+		lineageTag: ea0d0a6e-e0e7-4d4d-a0b6-de99c19e2d1d
+		summarizeBy: sum
+		sourceColumn: fraud_payments
+
+	column fraud_value
+		dataType: decimal
+		lineageTag: 596dea73-0ba9-4186-96f8-f8229701d781
+		summarizeBy: sum
+		sourceColumn: fraud_value
+
+	partition 'Fraud by Week' = m
+		mode: import
+		source =
+				let
+					Filtered = Table.SelectRows(#"Reference Summary", each [summary_level] = "Elapsed week"),
+					Selected = Table.SelectColumns(Filtered, {"elapsed_week", "payments", "fraud_payments", "fraud_value"}),
+					Typed = Table.TransformColumnTypes(Selected, {{"elapsed_week", Int64.Type}, {"payments", Int64.Type}, {"fraud_payments", Int64.Type}, {"fraud_value", Currency.Type}}, "en-US")
+				in
+					Typed
+

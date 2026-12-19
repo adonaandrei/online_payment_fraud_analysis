@@ -1,0 +1,16 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Reference Summary","Fraud by Week","Fraud by Product","Rule Backtest"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Fraud by Week'
+ref table 'Fraud by Product'
+ref table 'Rule Backtest'
+

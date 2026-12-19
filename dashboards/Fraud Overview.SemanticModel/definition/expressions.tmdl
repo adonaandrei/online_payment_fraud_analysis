@@ -1,0 +1,8 @@
+expression 'Reference Summary' =
+		let
+			Source = Csv.Document(File.Contents("C:\Users\andrei\all_data_analytics\DA_project\END_to_END\fraud overview result data-1797500391415.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true])
+		in
+			Headers
+	lineageTag: 4bcca8ec-7348-4302-9fd4-02c09014057f
+

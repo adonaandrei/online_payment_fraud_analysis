@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "FraudOverview",
+  "displayName": "Fraud Overview",
+  "displayOption": "FitToPage",
+  "height": 764,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F0F5F9'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "00000000000000000007",
+      "target": "00000000000000000003",
+      "type": "NoFilter"
+    },
+    {
+      "source": "00000000000000000007",
+      "target": "00000000000000000004",
+      "type": "NoFilter"
+    },
+    {
+      "source": "00000000000000000007",
+      "target": "00000000000000000005",
+      "type": "NoFilter"
+    },
+    {
+      "source": "00000000000000000007",
+      "target": "00000000000000000006",
+      "type": "NoFilter"
+    }
+  ]
+}

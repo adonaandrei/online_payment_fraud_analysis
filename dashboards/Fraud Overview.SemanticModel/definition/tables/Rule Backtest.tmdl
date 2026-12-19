@@ -1,0 +1,60 @@
+table 'Rule Backtest'
+	lineageTag: b828e1d9-7f97-4d0c-82b1-21aaf161812b
+
+	measure 'Backtest Reviews' = SUM('Rule Backtest'[reviews])
+		formatString: #,0
+		lineageTag: a3d75326-ccf4-4831-8af8-0dae4213f8bf
+
+	measure 'Fraud Cases Found' = SUM('Rule Backtest'[fraud_cases_found])
+		formatString: #,0
+		lineageTag: 279a6025-202b-4d81-8cbc-135ff63392ba
+
+	measure 'Fraud Cases per 100 Reviews' = DIVIDE([Fraud Cases Found], [Backtest Reviews]) * 100
+		formatString: 0.00
+		lineageTag: 468eb6ea-0589-45f9-aa35-05a23433f017
+
+	measure 'Fraud Value Flagged' = SUM('Rule Backtest'[fraud_value_flagged])
+		formatString: #,0.00
+		lineageTag: e42645c1-8a6c-45f2-bf69-bb8aea77672c
+
+	column elapsed_week
+		dataType: int64
+		lineageTag: 615a444d-9ae1-454e-9025-13022353c8d5
+		summarizeBy: none
+		sourceColumn: elapsed_week
+
+	column rule
+		dataType: string
+		lineageTag: 09762bce-de8a-4742-a732-dbcdf047eef4
+		summarizeBy: none
+		sourceColumn: rule
+
+	column reviews
+		dataType: int64
+		lineageTag: 4c304b56-1e1e-4163-b61a-46e748071576
+		summarizeBy: sum
+		sourceColumn: reviews
+
+	column fraud_cases_found
+		dataType: int64
+		lineageTag: 347d0499-c92e-464e-9522-2376c136b6c0
+		summarizeBy: sum
+		sourceColumn: fraud_cases_found
+
+	column fraud_value_flagged
+		dataType: decimal
+		lineageTag: 97980757-8c0b-4fb6-8a24-e96163afa420
+		summarizeBy: sum
+		sourceColumn: fraud_value_flagged
+
+	partition 'Rule Backtest' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("C:\Users\andrei\OneDrive\Documents\ChatGPT\Senior Data Analyst\Fraud Overview\fraud_rule_backtest_weekly.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Selected = Table.SelectColumns(Headers, {"elapsed_week", "rule", "reviews", "fraud_cases_found", "fraud_value_flagged"}),
+					Typed = Table.TransformColumnTypes(Selected, {{"elapsed_week", Int64.Type}, {"rule", type text}, {"reviews", Int64.Type}, {"fraud_cases_found", Int64.Type}, {"fraud_value_flagged", Currency.Type}}, "en-US")
+				in
+					Typed
+
